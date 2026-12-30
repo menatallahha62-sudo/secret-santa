@@ -15,15 +15,11 @@
       --gold: #d4af37;
       --gold-light: #f3e5ab;
       --cream: #fff8ee;
-      --glass: rgba(44, 7, 16, 0.72);
-      --border: rgba(212, 175, 55, 0.35);
+      --glass: rgba(44, 7, 16, 0.78);
+      --border: rgba(212, 175, 55, 0.38);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Poppins', sans-serif;
@@ -39,7 +35,6 @@
       position: relative;
     }
 
-    /* Falling Snow Canvas */
     #snow {
       position: fixed;
       inset: 0;
@@ -47,7 +42,6 @@
       z-index: 0;
     }
 
-    /* Sound Toggle Button (Everyone) */
     .sound-btn {
       position: fixed;
       top: 18px;
@@ -63,12 +57,8 @@
       backdrop-filter: blur(10px);
       transition: all 0.25s ease;
     }
-    .sound-btn:hover {
-      border-color: var(--gold);
-      transform: translateY(-2px);
-    }
+    .sound-btn:hover { border-color: var(--gold); transform: translateY(-2px); }
 
-    /* Admin Floating Button */
     .admin-toggle {
       position: fixed;
       bottom: 18px;
@@ -85,12 +75,8 @@
       backdrop-filter: blur(10px);
       transition: all 0.25s ease;
     }
-    .admin-toggle:hover {
-      background: rgba(212, 175, 55, 0.18);
-      border-color: var(--gold);
-    }
+    .admin-toggle:hover { background: rgba(212, 175, 55, 0.18); border-color: var(--gold); }
 
-    /* Main Card */
     .card {
       position: relative;
       z-index: 10;
@@ -134,17 +120,14 @@
       padding: 13px 16px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(20, 3, 8, 0.65);
+      background: rgba(20, 3, 8, 0.7);
       color: var(--cream);
       font-family: inherit;
       font-size: 1rem;
       outline: none;
       margin-bottom: 18px;
     }
-
-    select:focus, input:focus {
-      border-color: var(--gold);
-    }
+    select:focus, input:focus { border-color: var(--gold); }
 
     .btn {
       width: 100%;
@@ -166,21 +149,7 @@
       transform: translateY(-2px);
       box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35);
     }
-    .btn-gold:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--gold-light);
-      margin-top: 10px;
-    }
-    .btn-outline:hover {
-      border-color: var(--gold);
-      background: rgba(212, 175, 55, 0.12);
-    }
+    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .result-box {
       margin-top: 22px;
@@ -191,7 +160,6 @@
       display: none;
       animation: fadeIn 0.45s ease;
     }
-
     .result-box .picked-name {
       font-family: 'Cinzel', serif;
       font-size: 1.9rem;
@@ -205,11 +173,10 @@
       color: rgba(255, 248, 238, 0.72);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       z-index: 50;
       display: none;
       align-items: center;
@@ -235,18 +202,16 @@
       align-items: center;
       margin-bottom: 18px;
     }
-
     .modal-header h2 {
       font-family: 'Cinzel', serif;
       color: var(--gold-light);
       font-size: 1.35rem;
     }
-
     .close-btn {
       background: transparent;
       border: none;
       color: var(--gold-light);
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       cursor: pointer;
     }
 
@@ -255,38 +220,26 @@
       gap: 8px;
       margin-bottom: 14px;
     }
-    .admin-row input {
-      margin-bottom: 0;
-      flex: 1;
-    }
-    .admin-row button {
-      width: auto;
-      padding: 0 18px;
-    }
+    .admin-row input { margin-bottom: 0; flex: 1; }
+    .admin-row button { width: auto; padding: 0 20px; }
 
     .name-list {
       list-style: none;
       margin: 14px 0;
-      max-height: 200px;
+      max-height: 220px;
       overflow-y: auto;
     }
-
     .name-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       border-radius: 10px;
       margin-bottom: 8px;
       font-size: 0.95rem;
     }
-
-    .name-item .badge {
-      font-size: 0.78rem;
-      color: #a7f3d0;
-      margin-left: 8px;
-    }
+    .name-item .badge { font-size: 0.78rem; color: #a7f3d0; margin-left: 8px; }
 
     .del-btn {
       background: rgba(239, 68, 68, 0.25);
@@ -302,15 +255,6 @@
       border: none;
       border-top: 1px solid var(--border);
       margin: 18px 0;
-    }
-
-    .audio-upload-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      font-size: 0.85rem;
     }
 
     .toast {
@@ -338,11 +282,9 @@
 
   <canvas id="snow"></canvas>
 
-  <!-- Everyone can play/mute the sound chosen by Admin -->
-  <button class="sound-btn" id="soundToggle">🔇 Sound Off</button>
-  <audio id="bgAudio" loop></audio>
+  <!-- Built-in Christmas Music Toggle (Works for Everyone!) -->
+  <button class="sound-btn" id="soundToggle">🔇 Music Off</button>
 
-  <!-- Main Card -->
   <div class="card">
     <h1>Secret Santa</h1>
     <p class="subtitle">Burgundy Christmas Edition</p>
@@ -357,16 +299,14 @@
     <div class="result-box" id="resultBox">
       <p>You are the Secret Santa for:</p>
       <div class="picked-name" id="pickedName"></div>
-      <p style="font-size:0.85rem; opacity:0.85;">Keep it a secret! This draw is now permanently locked on this device.</p>
+      <p style="font-size:0.85rem; opacity:0.85;">Keep it a secret! This draw is now locked on this device.</p>
     </div>
 
     <p class="status-note" id="statusNote"></p>
   </div>
 
-  <!-- Admin Button -->
   <button class="admin-toggle" id="adminBtn">Admin</button>
 
-  <!-- Admin Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
       <div class="modal-header">
@@ -374,16 +314,14 @@
         <button class="close-btn" id="closeModal">&times;</button>
       </div>
 
-      <!-- PIN Gate -->
       <div id="pinGate">
         <label for="pinInput">Enter Admin PIN:</label>
         <input type="password" id="pinInput" placeholder="Enter PIN..." />
         <button class="btn btn-gold" id="loginBtn">Unlock</button>
       </div>
 
-      <!-- Admin Content (Only after PIN 2026) -->
       <div id="adminContent" style="display:none;">
-        <label>Add Participant:</label>
+        <label>Add Participant (press Add or Enter):</label>
         <div class="admin-row">
           <input type="text" id="newNameInput" placeholder="Type a name..." />
           <button class="btn btn-gold" id="addNameBtn">Add</button>
@@ -393,19 +331,9 @@
 
         <hr class="section-divider" />
 
-        <!-- Background Sound Upload (Admin Only) -->
-        <label>Background Sound (Admin Only):</label>
-        <div class="audio-upload-box">
-          <input type="file" id="audioFileInput" accept="audio/*" style="width:100%; color:var(--cream);" />
-          <p id="audioStatus" style="margin-top:6px; opacity:0.8;">No custom audio uploaded yet.</p>
-        </div>
-        <button class="btn btn-outline" id="removeAudioBtn">Remove Custom Sound</button>
-
-        <hr class="section-divider" />
-
         <button class="btn btn-gold" id="shareLinkBtn">🔗 Copy Share Link (With Names)</button>
         <p style="font-size:0.78rem; opacity:0.75; margin-top:8px; text-align:center;">
-          Send this link to everyone so the names appear automatically on their phones!
+          Send this link to everyone so all names and music work automatically on their phones!
         </p>
       </div>
     </div>
@@ -415,23 +343,19 @@
 
   <script>
     const ADMIN_PIN = "2026";
-    const STORAGE_KEY = "secret_santa_v3_state";
+    const STORAGE_KEY = "secret_santa_v4_state";
 
-    // Default state
     let state = {
-      names: [],          // Array of strings
-      drawnMap: {},       // { "Sarah": "Mona" } -> tracks who drew whom on this device
-      customAudio: null   // DataURL of uploaded audio (stored locally for Admin)
+      names: [],
+      drawnMap: {}
     };
 
-    // DOM Elements
     const playerSelect = document.getElementById("playerSelect");
     const drawBtn = document.getElementById("drawBtn");
     const resultBox = document.getElementById("resultBox");
     const pickedName = document.getElementById("pickedName");
     const statusNote = document.getElementById("statusNote");
     const soundToggle = document.getElementById("soundToggle");
-    const bgAudio = document.getElementById("bgAudio");
     const adminBtn = document.getElementById("adminBtn");
     const adminModal = document.getElementById("adminModal");
     const closeModal = document.getElementById("closeModal");
@@ -442,26 +366,21 @@
     const newNameInput = document.getElementById("newNameInput");
     const addNameBtn = document.getElementById("addNameBtn");
     const adminNameList = document.getElementById("adminNameList");
-    const audioFileInput = document.getElementById("audioFileInput");
-    const audioStatus = document.getElementById("audioStatus");
-    const removeAudioBtn = document.getElementById("removeAudioBtn");
     const shareLinkBtn = document.getElementById("shareLinkBtn");
     const toast = document.getElementById("toast");
 
     function showToast(msg) {
       toast.textContent = msg;
       toast.style.display = "block";
-      setTimeout(() => (toast.style.display = "none"), 2800);
+      setTimeout(() => (toast.style.display = "none"), 2600);
     }
 
-    // Load from localStorage and URL hash (if shared link)
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) state = { ...state, ...JSON.parse(saved) };
       } catch (e) {}
 
-      // Check URL parameter ?list=... for shared names
       const params = new URLSearchParams(window.location.search);
       const shared = params.get("list");
       if (shared) {
@@ -474,20 +393,13 @@
           }
         } catch (e) {}
       }
-
-      if (state.customAudio) {
-        bgAudio.src = state.customAudio;
-        audioStatus.textContent = "Custom sound is loaded and ready.";
-      }
       renderUI();
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast("Storage full (audio file might be too large).");
-      }
+      } catch (e) {}
     }
 
     function renderUI() {
@@ -500,10 +412,7 @@
         opt.textContent = isDrawn ? `${name} (Drawn ✓)` : name;
         playerSelect.appendChild(opt);
       });
-      if (state.names.includes(currentVal)) {
-        playerSelect.value = currentVal;
-      }
-
+      if (state.names.includes(currentVal)) playerSelect.value = currentVal;
       updateDrawState();
       renderAdminList();
     }
@@ -518,7 +427,6 @@
           : `${state.names.length} participants ready.`;
         return;
       }
-
       if (state.drawnMap[selected]) {
         drawBtn.disabled = true;
         drawBtn.textContent = "Already Drawn ✓";
@@ -532,6 +440,10 @@
 
     function renderAdminList() {
       adminNameList.innerHTML = "";
+      if (state.names.length === 0) {
+        adminNameList.innerHTML = `<li style="opacity:0.6; font-size:0.85rem; text-align:center; padding:10px;">No names added yet.</li>`;
+        return;
+      }
       state.names.forEach((name, idx) => {
         const isDrawn = Boolean(state.drawnMap[name]);
         const li = document.createElement("li");
@@ -545,78 +457,14 @@
 
       adminNameList.querySelectorAll(".del-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const i = Number(btn.dataset.idx);
-          state.names.splice(i, 1);
+          state.names.splice(Number(btn.dataset.idx), 1);
           saveState();
           renderUI();
         });
       });
     }
 
-    // Strict Single Draw Logic
-    drawBtn.addEventListener("click", () => {
-      const drawer = playerSelect.value;
-      if (!drawer || state.drawnMap[drawer]) return;
-
-      const alreadyPicked = Object.values(state.drawnMap);
-      const pool = state.names.filter(
-        (n) => n !== drawer && !alreadyPicked.includes(n)
-      );
-
-      if (pool.length === 0) {
-        showToast("No available names left to draw!");
-        return;
-      }
-
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      state.drawnMap[drawer] = chosen;
-      saveState();
-
-      pickedName.textContent = chosen;
-      resultBox.style.display = "block";
-      drawBtn.disabled = true;
-      drawBtn.textContent = "Already Drawn ✓";
-      renderUI();
-    });
-
-    playerSelect.addEventListener("change", updateDrawState);
-
-    // Sound Toggle (Everyone)
-    soundToggle.addEventListener("click", () => {
-      if (!bgAudio.src) {
-        showToast("No background sound uploaded by Admin yet.");
-        return;
-      }
-      if (bgAudio.paused) {
-        bgAudio.play().then(() => {
-          soundToggle.textContent = "🔊 Sound On";
-        }).catch(() => {
-          showToast("Tap again to enable audio.");
-        });
-      } else {
-        bgAudio.pause();
-        soundToggle.textContent = "🔇 Sound Off";
-      }
-    });
-
-    // Admin Modal Logic
-    adminBtn.addEventListener("click", () => {
-      adminModal.style.display = "flex";
-    });
-    closeModal.addEventListener("click", () => {
-      adminModal.style.display = "none";
-    });
-
-    loginBtn.addEventListener("click", () => {
-      if (pinInput.value.trim() === ADMIN_PIN) {
-        pinGate.style.display = "none";
-        adminContent.style.display = "block";
-      } else {
-        showToast("Wrong PIN!");
-      }
-    });
-
-    addNameBtn.addEventListener("click", () => {
+    function addParticipant() {
       const name = newNameInput.value.trim();
       if (!name) return;
       if (state.names.includes(name)) {
@@ -627,35 +475,51 @@
       newNameInput.value = "";
       saveState();
       renderUI();
-      showToast("Name added!");
+      showToast(`Added "${name}" ✓`);
+    }
+
+    addNameBtn.addEventListener("click", addParticipant);
+    newNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addParticipant();
     });
 
-    // Admin Only: Audio Upload
-    audioFileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        state.customAudio = ev.target.result;
-        bgAudio.src = state.customAudio;
-        audioStatus.textContent = `Loaded: ${file.name}`;
-        saveState();
-        showToast("Background sound updated!");
-      };
-      reader.readAsDataURL(file);
-    });
-
-    removeAudioBtn.addEventListener("click", () => {
-      state.customAudio = null;
-      bgAudio.pause();
-      bgAudio.removeAttribute("src");
-      audioStatus.textContent = "No custom audio uploaded yet.";
-      soundToggle.textContent = "🔇 Sound Off";
+    drawBtn.addEventListener("click", () => {
+      const drawer = playerSelect.value;
+      if (!drawer || state.drawnMap[drawer]) return;
+      const alreadyPicked = Object.values(state.drawnMap);
+      const pool = state.names.filter((n) => n !== drawer && !alreadyPicked.includes(n));
+      if (pool.length === 0) {
+        showToast("No available names left to draw!");
+        return;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.drawnMap[drawer] = chosen;
       saveState();
-      showToast("Custom sound removed.");
+      pickedName.textContent = chosen;
+      resultBox.style.display = "block";
+      drawBtn.disabled = true;
+      drawBtn.textContent = "Already Drawn ✓";
+      renderUI();
     });
 
-    // Copy Share Link with Encoded Names
+    playerSelect.addEventListener("change", updateDrawState);
+
+    adminBtn.addEventListener("click", () => (adminModal.style.display = "flex"));
+    closeModal.addEventListener("click", () => (adminModal.style.display = "none"));
+
+    function checkPin() {
+      if (pinInput.value.trim() === ADMIN_PIN) {
+        pinGate.style.display = "none";
+        adminContent.style.display = "block";
+      } else {
+        showToast("Wrong PIN!");
+      }
+    }
+    loginBtn.addEventListener("click", checkPin);
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPin();
+    });
+
     shareLinkBtn.addEventListener("click", () => {
       if (state.names.length < 2) {
         showToast("Add at least 2 names first!");
@@ -666,14 +530,70 @@
       const url = `${base}?list=${encodeURIComponent(encoded)}`;
       navigator.clipboard.writeText(url).then(() => {
         showToast("Share Link copied! Send it to everyone.");
+      }).catch(() => {
+        prompt("Copy this link:", url);
       });
     });
 
-    // Falling Snow Animation
+    /* --- Built-in Soft Christmas Music Box ("Jingle Bells") --- */
+    let audioCtx = null;
+    let musicPlaying = false;
+    let musicTimer = null;
+
+    const melody = [
+      // E E E | E E E | E G C D | E
+      [659.25, 0.3], [659.25, 0.3], [659.25, 0.6],
+      [659.25, 0.3], [659.25, 0.3], [659.25, 0.6],
+      [659.25, 0.3], [783.99, 0.3], [523.25, 0.45], [587.33, 0.15],
+      [659.25, 1.0],
+      // F F F F | F E E E | E D D E | D G
+      [698.46, 0.3], [698.46, 0.3], [698.46, 0.45], [698.46, 0.15],
+      [698.46, 0.3], [659.25, 0.3], [659.25, 0.3], [659.25, 0.15], [659.25, 0.15],
+      [659.25, 0.3], [587.33, 0.3], [587.33, 0.3], [659.25, 0.3],
+      [587.33, 0.6], [783.99, 0.6]
+    ];
+
+    function playNote(freq, dur) {
+      if (!audioCtx || !musicPlaying) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+
+    function playMelodyLoop(idx = 0) {
+      if (!musicPlaying) return;
+      const [freq, dur] = melody[idx];
+      playNote(freq, dur);
+      musicTimer = setTimeout(() => {
+        playMelodyLoop((idx + 1) % melody.length);
+      }, dur * 1000 + 40);
+    }
+
+    soundToggle.addEventListener("click", () => {
+      if (!musicPlaying) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        musicPlaying = true;
+        soundToggle.textContent = "🔊 Music On";
+        playMelodyLoop(0);
+      } else {
+        musicPlaying = false;
+        clearTimeout(musicTimer);
+        soundToggle.textContent = "🔇 Music Off";
+      }
+    });
+
+    /* --- Falling Snow --- */
     const canvas = document.getElementById("snow");
     const ctx = canvas.getContext("2d");
     let flakes = [];
-
     function resizeSnow() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -685,7 +605,6 @@
         d: Math.random() * 0.6 - 0.3
       }));
     }
-
     function drawSnow() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "rgba(255, 248, 238, 0.72)";
@@ -695,15 +614,11 @@
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         f.y += f.s;
         f.x += f.d;
-        if (f.y > canvas.height) {
-          f.y = -5;
-          f.x = Math.random() * canvas.width;
-        }
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
       });
       ctx.fill();
       requestAnimationFrame(drawSnow);
     }
-
     window.addEventListener("resize", resizeSnow);
     resizeSnow();
     drawSnow();
