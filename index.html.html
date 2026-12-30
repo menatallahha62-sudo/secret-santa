@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Santa - Burgundy Christmas Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Great Vibes & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Tone.js for festive sound effects (no external audio URLs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        /* Custom Fonts & Theme Styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top center, #3b0b12 0%, #2a080d 45%, #140306 100%);
+            color: #f8ecec;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Gold Shimmer Text */
+        .text-gold {
+            background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #aa801f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Glassmorphic Burgundy Card */
+        .glass-card {
+            background: rgba(42, 8, 13, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(212, 175, 55, 0.05);
+        }
+
+        /* Gold Button Style */
+        .btn-gold {
+            background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #b58c27 100%);
+            color: #210408;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(212, 175, 55, 0.45);
+            filter: brightness(1.06);
+        }
+
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        /* Participant Name Button */
+        .name-btn {
+            background: rgba(64, 13, 21, 0.55);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .name-btn:hover:not(:disabled) {
+            background: rgba(212, 175, 55, 0.16);
+            border-color: #f3e5ab;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .name-btn:disabled {
+            background: rgba(28, 8, 11, 0.5);
+            border-color: rgba(255, 255, 255, 0.08);
+            color: rgba(248, 236, 236, 0.38);
+            cursor: not-allowed;
+        }
+
+        /* Falling Snow Canvas */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Modal Animation */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-modal {
+            animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Falling Snow Particles Canvas -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Sound Toggle Button (Top-Right) -->
+    <button id="soundToggle" title="Toggle Festive Sound"
+        class="fixed top-4 right-4 z-30 w-11 h-11 rounded-full glass-card flex items-center justify-center text-[#f3e5ab] hover:border-[#f3e5ab] transition-all cursor-pointer">
+        <!-- Muted Icon (Default) -->
+        <svg id="iconMuted" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+        <!-- Sound On Icon -->
+        <svg id="iconSound" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+    </button>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 w-full max-w-2xl flex flex-col items-center my-8">
+        <!-- Festive Header -->
+        <header class="text-center mb-8">
+            <h1 class="font-script text-6xl sm:text-7xl text-gold leading-tight mb-1">
+                Secret Santa
+            </h1>
+            <p class="text-[11px] sm:text-xs tracking-[0.35em] uppercase text-[#e6d5b8]/85 font-medium">
+                Burgundy Christmas Edition
+            </p>
+        </header>
+
+        <!-- Main Glass Card: Public Participant View -->
+        <section class="glass-card w-full rounded-3xl p-6 sm:p-10 text-center">
+            <h2 class="font-serif-elegant text-2xl sm:text-3xl text-[#f8ecec] mb-2">
+                Choose Your Name
+            </h2>
+            <p class="text-xs sm:text-sm text-[#e6d5b8]/75 max-w-md mx-auto mb-6 leading-relaxed">
+                Tap your own name below to reveal who you're Secret Santa for this year. Each name can only draw once!
+            </p>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="py-10 text-[#f3e5ab]/80 text-sm">
+                <div class="inline-block w-6 h-6 border-2 border-[#d4af37] border-t-transparent rounded-full animate-spin mb-3"></div>
+                <p>Connecting to Secret Santa...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-8 px-4">
+                <p class="font-serif-elegant text-lg text-[#f3e5ab] mb-2">Welcome!</p>
+                <p class="text-xs sm:text-sm text-[#e6d5b8]/75">
+                    The organizer hasn't added the names yet. Tap <strong class="text-[#f3e5ab]">Admin</strong> in the bottom-right corner to get started.
+                </p>
+            </div>
+
+            <!-- Names Grid -->
+            <div id="namesGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
+                <!-- Populated dynamically via Firebase -->
+            </div>
+
+            <!-- Divider & Progress Counter -->
+            <div class="border-t border-[#d4af37]/20 pt-5 mt-4 flex items-center justify-center gap-2 text-xs text-[#e6d5b8]/75 tracking-wide">
+                <span id="progressText">0 / 0 completed</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Subtle Admin Button (Bottom-Right Corner) -->
+    <button id="openAdminBtn"
+        class="fixed bottom-4 right-4 z-30 px-4 py-2 rounded-full glass-card text-xs tracking-wider uppercase text-[#f3e5ab]/85 hover:text-[#f3e5ab] hover:border-[#f3e5ab] transition-all flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        Admin
+    </button>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. Confirm Draw Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center animate-modal">
+            <div class="w-14 h-14 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 mx-auto mb-4 flex items-center justify-center text-2xl">
+                🎁
+            </div>
+            <h3 class="font-serif-elegant text-2xl text-[#f3e5ab] mb-2">Ready to Draw?</h3>
+            <p class="text-sm text-[#e6d5b8]/85 mb-6 leading-relaxed">
+                Are you <strong id="confirmNameLabel" class="text-white"></strong>?<br>
+                Once you draw, this name will be <span class="text-[#f3e5ab] font-semibold">permanently locked</span> and cannot draw again.
+            </p>
+            <div class="flex gap-3">
+                <button id="cancelDrawBtn" class="flex-1 py-2.5 px-4 rounded-xl border border-[#d4af37]/30 text-sm text-[#e6d5b8] hover:bg-white/5 transition-all cursor-pointer">
+                    Cancel
+                </button>
+                <button id="confirmDrawBtn" class="flex-1 py-2.5 px-4 rounded-xl btn-gold text-sm cursor-pointer">
+                    Reveal Match
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Reveal Secret Santa Match Modal -->
+    <div id="revealModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-8 max-w-sm w-full text-center animate-modal border-[#d4af37]/60">
+            <p class="text-xs uppercase tracking-[0.25em] text-[#d4af37] mb-2">Ho Ho Ho!</p>
+            <h3 class="font-serif-elegant text-xl text-[#f8ecec]/90 mb-5">
+                You are Secret Santa for:
+            </h3>
+            <div class="py-5 px-4 rounded-2xl bg-[#1a0407]/80 border border-[#d4af37]/40 mb-5 shadow-inner">
+                <p id="revealedMatchName" class="font-script text-5xl text-gold leading-tight break-words"></p>
+            </div>
+            <p class="text-xs text-[#e6d5b8]/75 mb-6 leading-relaxed">
+                Please <strong class="text-[#f3e5ab]">take a screenshot</strong> or remember this name! For fairness, it won't be shown again.
+            </p>
+            <button id="closeRevealBtn" class="w-full py-3 rounded-xl btn-gold text-sm cursor-pointer">
+                Got it, I saved it!
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Admin PIN Modal -->
+    <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-xs w-full text-center animate-modal">
+            <h3 class="font-serif-elegant text-2xl text-[#f3e5ab] mb-1">Admin Access</h3>
+            <p class="text-xs text-[#e6d5b8]/75 mb-5">Enter the organizer PIN to manage names</p>
+            <form id="pinForm">
+                <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Enter PIN"
+                    class="w-full text-center tracking-[0.4em] text-lg py-3 px-4 rounded-xl bg-[#1a0407]/80 border border-[#d4af37]/35 text-white placeholder-[#e6d5b8]/40 focus:outline-none focus:border-[#f3e5ab] mb-3" />
+                <p id="pinError" class="hidden text-xs text-red-300 mb-3">Incorrect PIN. Please try again.</p>
+                <div class="flex gap-3">
+                    <button type="button" id="closePinBtn" class="flex-1 py-2.5 rounded-xl border border-[#d4af37]/30 text-sm text-[#e6d5b8] hover:bg-white/5 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl btn-gold text-sm cursor-pointer">
+                        Unlock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Admin Panel Modal (Strict Fairness: No View Matches, No Reset Draw Lock) -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-7 max-w-lg w-full max-h-[90vh] flex flex-col animate-modal">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-serif-elegant text-2xl text-[#f3e5ab]">Admin Panel</h3>
+                    <p class="text-[11px] text-[#e6d5b8]/70">Changes sync in real time for all participants</p>
+                </div>
+                <button id="closeAdminBtn" class="w-8 h-8 rounded-full border border-[#d4af37]/30 text-[#e6d5b8] hover:text-white flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Add Participant Form -->
+            <form id="addParticipantForm" class="flex gap-2 mb-4">
+                <input id="newNameInput" type="text" placeholder="Add participant name..." maxlength="40"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-[#1a0407]/80 border border-[#d4af37]/35 text-sm text-white placeholder-[#e6d5b8]/40 focus:outline-none focus:border-[#f3e5ab]" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl btn-gold text-sm whitespace-nowrap cursor-pointer">
+                    + Add
+                </button>
+            </form>
+
+            <!-- Admin Fairness Notice -->
+            <div class="mb-4 p-3 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/25 text-[11px] text-[#f3e5ab]/90 leading-relaxed">
+                <strong>Strict Fairness Enabled:</strong> Secret matches are hidden from everyone (including Admin). Once a participant draws, their name is permanently locked.
+            </div>
+
+            <!-- Participants List -->
+            <div id="adminList" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[120px] max-h-[340px]">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Footer Progress -->
+            <div class="border-t border-[#d4af37]/20 pt-4 mt-4 flex items-center justify-between text-xs text-[#e6d5b8]/80">
+                <span id="adminProgressText">0 / 0 drawn</span>
+                <button id="doneAdminBtn" class="px-4 py-2 rounded-xl border border-[#d4af37]/40 text-[#f3e5ab] hover:bg-[#d4af37]/10 cursor-pointer">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Message Box (No alert() used) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-2.5 rounded-full glass-card border-[#d4af37]/60 text-xs sm:text-sm text-[#f3e5ab] shadow-xl">
+        <span id="toastText"></span>
+    </div>
+
+    <!-- Application Logic & Firebase Integration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- App State ---
+        const ADMIN_PIN = "2026";
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let participants = []; // Array of { id, name, hasDrawn, assignedTo }
+        let selectedParticipant = null;
+        let soundEnabled = false;
+        let synth = null;
+        let isAdminUnlocked = false;
+
+        // Environment Config (Provided automatically in Canvas/Web environments)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'secret-santa-burgundy-2026';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        // Collection path following strict rule: /artifacts/{appId}/public/data/{collectionName}
+        const COLLECTION_NAME = 'participants';
+
+        // --- DOM Elements ---
+        const loadingState = document.getElementById('loadingState');
+        const emptyState = document.getElementById('emptyState');
+        const namesGrid = document.getElementById('namesGrid');
+        const progressText = document.getElementById('progressText');
+        const adminProgressText = document.getElementById('adminProgressText');
+        const adminList = document.getElementById('adminList');
+
+        // Modals
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmNameLabel = document.getElementById('confirmNameLabel');
+        const revealModal = document.getElementById('revealModal');
+        const revealedMatchName = document.getElementById('revealedMatchName');
+        const pinModal = document.getElementById('pinModal');
+        const pinInput = document.getElementById('pinInput');
+        const pinError = document.getElementById('pinError');
+        const adminModal = document.getElementById('adminModal');
+
+        // --- Toast Helper ---
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        // --- Sound Effects (Tone.js) ---
+        function playChime(notes = ["C5", "E5", "G5"]) {
+            if (!soundEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.8 }
+                    }).toDestination();
+                    synth.volume.value = -10;
+                }
+                const now = Tone.now();
+                notes.forEach((note, idx) => {
+                    synth.triggerAttackRelease(note, "8n", now + idx * 0.1);
+                });
+            } catch (e) {
+                // Fail silently if audio context blocked
+            }
+        }
+
+        document.getElementById('soundToggle').addEventListener('click', async () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled && window.Tone) {
+                await Tone.start();
+                playChime(["E5", "B5"]);
+            }
+            document.getElementById('iconMuted').classList.toggle('hidden', soundEnabled);
+            document.getElementById('iconSound').classList.toggle('hidden', !soundEnabled);
+        });
+
+        // --- Initialize Firebase & Real-Time Sync ---
+        async function initApp() {
+            if (!firebaseConfig) {
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                showToast("Demo mode: Firebase config not found.");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any Firestore queries
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                // RULE 1 & 2: Public path, simple collection query (sort in JS memory)
+                const participantsRef = collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+
+                onSnapshot(participantsRef, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach((docSnap) => {
+                        list.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    // Sort alphabetically by name in JavaScript memory
+                    list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                    participants = list;
+                    renderAll();
+                }, (error) => {
+                    console.error("Firestore subscription error:", error);
+                    loadingState.classList.add('hidden');
+                    showToast("Connection issue. Please refresh.");
+                });
+
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                showToast("Failed to connect to database.");
+            }
+        }
+
+        // --- Render Public Grid & Admin List ---
+        function renderAll() {
+            loadingState.classList.add('hidden');
+
+            const total = participants.length;
+            const drawnCount = participants.filter(p => p.hasDrawn).length;
+
+            progressText.textContent = `${drawnCount} / ${total} completed`;
+            adminProgressText.textContent = `${drawnCount} / ${total} drawn`;
+
+            if (total === 0) {
+                emptyState.classList.remove('hidden');
+                namesGrid.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                namesGrid.classList.remove('hidden');
+                renderPublicNames();
+            }
+
+            if (isAdminUnlocked) {
+                renderAdminList();
+            }
+        }
+
+        function renderPublicNames() {
+            namesGrid.innerHTML = '';
+            participants.forEach((p) => {
+                const btn = document.createElement('button');
+                btn.className = 'name-btn rounded-2xl py-4 px-5 flex items-center justify-between text-left w-full cursor-pointer';
+                btn.disabled = Boolean(p.hasDrawn);
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'font-medium text-sm sm:text-base truncate pr-2';
+                nameSpan.textContent = p.name;
+
+                const statusSpan = document.createElement('span');
+                if (p.hasDrawn) {
+                    statusSpan.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 text-[#e6d5b8]/50 whitespace-nowrap';
+                    statusSpan.textContent = 'Drawn ✓';
+                } else {
+                    statusSpan.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#d4af37]/15 text-[#f3e5ab] border border-[#d4af37]/30 whitespace-nowrap';
+                    statusSpan.textContent = 'Draw';
+                }
+
+                btn.appendChild(nameSpan);
+                btn.appendChild(statusSpan);
+
+                if (!p.hasDrawn) {
+                    btn.addEventListener('click', () => openConfirmModal(p));
+                }
+
+                namesGrid.appendChild(btn);
+            });
+        }
+
+        function renderAdminList() {
+            adminList.innerHTML = '';
+            if (participants.length === 0) {
+                adminList.innerHTML = '<p class="text-center text-xs text-[#e6d5b8]/50 py-6">No participants yet. Add names above!</p>';
+                return;
+            }
+
+            participants.forEach((p) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-[#1a0407]/60 border border-[#d4af37]/20';
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2 min-w-0';
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'text-sm text-[#f8ecec] truncate';
+                nameEl.textContent = p.name;
+                left.appendChild(nameEl);
+
+                if (p.hasDrawn) {
+                    const badge = document.createElement('span');
+                    badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/50 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
+                    badge.textContent = 'Locked ✓';
+                    left.appendChild(badge);
+                }
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-1.5 shrink-0';
+
+                if (!p.hasDrawn) {
+                    // Edit Name Button
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'text-[11px] px-2.5 py-1 rounded-lg border border-[#d4af37]/30 text-[#f3e5ab] hover:bg-[#d4af37]/15 cursor-pointer';
+                    editBtn.textContent = 'Edit';
+                    editBtn.addEventListener('click', () => handleEditParticipant(p));
+                    actions.appendChild(editBtn);
+
+                    // Delete Button (Only allowed if they haven't drawn yet)
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'text-[11px] px-2.5 py-1 rounded-lg border border-red-400/30 text-red-300 hover:bg-red-500/20 cursor-pointer';
+                    delBtn.textContent = 'Delete';
+                    delBtn.addEventListener('click', () => handleDeleteParticipant(p));
+                    actions.appendChild(delBtn);
+                } else {
+                    const lockedLabel = document.createElement('span');
+                    lockedLabel.className = 'text-[10px] text-[#e6d5b8]/40 italic';
+                    lockedLabel.textContent = 'Cannot modify';
+                    actions.appendChild(lockedLabel);
+                }
+
+                row.appendChild(left);
+                row.appendChild(actions);
+                adminList.appendChild(row);
+            });
+        }
+
+        // --- Draw Logic (Strict Single-Draw Lock) ---
+        function openConfirmModal(participant) {
+            if (participants.length < 2) {
+                showToast("Need at least 2 participants to draw!");
+                return;
+            }
+            selectedParticipant = participant;
+            confirmNameLabel.textContent = participant.name;
+            confirmModal.classList.remove('hidden');
+        }
+
+        document.getElementById('cancelDrawBtn').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            selectedParticipant = null;
+        });
+
+        document.getElementById('confirmDrawBtn').addEventListener('click', async () => {
+            if (!selectedParticipant || !db || !currentUser) return;
+
+            const drawer = participants.find(p => p.id === selectedParticipant.id);
+            if (!drawer || drawer.hasDrawn) {
+                confirmModal.classList.add('hidden');
+                showToast("This name has already drawn!");
+                return;
+            }
+
+            // Collect IDs of already-assigned targets
+            const takenTargetIds = new Set(
+                participants.filter(p => p.assignedToId).map(p => p.assignedToId)
+            );
+
+            // Available candidates: not self and not already taken
+            let available = participants.filter(
+                p => p.id !== drawer.id && !takenTargetIds.has(p.id)
+            );
+
+            if (available.length === 0) {
+                confirmModal.classList.add('hidden');
+                showToast("No available matches left!");
+                return;
+            }
+
+            // Avoid dead-end for last remaining person if possible
+            const undrawnOthers = participants.filter(p => p.id !== drawer.id && !p.hasDrawn);
+            if (undrawnOthers.length === 1 && available.length > 1) {
+                const lastPerson = undrawnOthers[0];
+                const safeChoices = available.filter(c => c.id !== lastPerson.id);
+                if (safeChoices.length > 0 && !takenTargetIds.has(lastPerson.id)) {
+                    // Pick lastPerson now so they aren't left with only themselves
+                    available = [lastPerson];
+                }
+            }
+
+            const chosenTarget = available[Math.floor(Math.random() * available.length)];
+
+            const btn = document.getElementById('confirmDrawBtn');
+            btn.disabled = true;
+            btn.textContent = "Drawing...";
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, drawer.id);
+                await updateDoc(docRef, {
+                    hasDrawn: true,
+                    assignedToId: chosenTarget.id,
+                    drawnAt: new Date().toISOString()
+                });
+
+                confirmModal.classList.add('hidden');
+                revealedMatchName.textContent = chosenTarget.name;
+                revealModal.classList.remove('hidden');
+                playChime(["C5", "E5", "G5", "C6"]);
+            } catch (err) {
+                console.error("Draw error:", err);
+                showToast("Could not complete draw. Try again.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Reveal Match";
+                selectedParticipant = null;
+            }
+        });
+
+        document.getElementById('closeRevealBtn').addEventListener('click', () => {
+            revealModal.classList.add('hidden');
+            revealedMatchName.textContent = '';
+        });
+
+        // --- Admin Auth & CRUD Operations ---
+        document.getElementById('openAdminBtn').addEventListener('click', () => {
+            if (isAdminUnlocked) {
+                renderAdminList();
+                adminModal.classList.remove('hidden');
+            } else {
+                pinInput.value = '';
+                pinError.classList.add('hidden');
+                pinModal.classList.remove('hidden');
+                setTimeout(() => pinInput.focus(), 100);
+            }
+        });
+
+        document.getElementById('closePinBtn').addEventListener('click', () => {
+            pinModal.classList.add('hidden');
+        });
+
+        document.getElementById('pinForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (pinInput.value.trim() === ADMIN_PIN) {
+                isAdminUnlocked = true;
+                pinModal.classList.add('hidden');
+                renderAdminList();
+                adminModal.classList.remove('hidden');
+                playChime(["G5", "B5"]);
+            } else {
+                pinError.classList.remove('hidden');
+                pinInput.select();
+            }
+        });
+
+        document.getElementById('closeAdminBtn').addEventListener('click', () => adminModal.classList.add('hidden'));
+        document.getElementById('doneAdminBtn').addEventListener('click', () => adminModal.classList.add('hidden'));
+
+        // Add Participant
+        document.getElementById('addParticipantForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+
+            const input = document.getElementById('newNameInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const exists = participants.some(p => p.name.toLowerCase() === name.toLowerCase());
+            if (exists) {
+                showToast("That name is already on the list.");
+                return;
+            }
+
+            try {
+                const participantsRef = collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+                await addDoc(participantsRef, {
+                    name,
+                    hasDrawn: false,
+                    assignedToId: null,
+                    createdAt: new Date().toISOString()
+                });
+                input.value = '';
+                showToast(`Added "${name}"`);
+            } catch (err) {
+                console.error("Add error:", err);
+                showToast("Failed to add name.");
+            }
+        });
+
+        // Edit Participant (inline prompt substitute using simple inline rename inside row)
+        function handleEditParticipant(p) {
+            if (p.hasDrawn) return;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = p.name;
+            input.maxLength = 40;
+            input.className = 'w-full py-1 px-2 rounded-lg bg-[#2a080d] border border-[#f3e5ab] text-sm text-white focus:outline-none';
+
+            const saveEdit = async () => {
+                const newName = input.value.trim();
+                if (!newName || newName === p.name) {
+                    renderAdminList();
+                    return;
+                }
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, p.id);
+                    await updateDoc(docRef, { name: newName });
+                    showToast("Name updated");
+                } catch (err) {
+                    console.error("Update error:", err);
+                    showToast("Failed to update name.");
+                }
+            };
+
+            input.addEventListener('blur', saveEdit);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') input.blur();
+                if (e.key === 'Escape') renderAdminList();
+            });
+
+            // Replace row content temporarily with input
+            const rows = adminList.children;
+            const idx = participants.findIndex(item => item.id === p.id);
+            if (rows[idx]) {
+                rows[idx].innerHTML = '';
+                rows[idx].appendChild(input);
+                input.focus();
+                input.select();
+            }
+        }
+
+        // Delete Participant (only if not drawn)
+        async function handleDeleteParticipant(p) {
+            if (!db || !currentUser || p.hasDrawn) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, p.id);
+                await deleteDoc(docRef);
+                showToast(`Removed "${p.name}"`);
+            } catch (err) {
+                console.error("Delete error:", err);
+                showToast("Failed to remove name.");
+            }
+        }
+
+        // --- Falling Snow Animation ---
+        function initSnow() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 65 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.2 + 0.8,
+                d: Math.random() * 0.6 + 0.25,
+                w: Math.random() * 0.6 - 0.3,
+                opacity: Math.random() * 0.6 + 0.2
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                flakes.forEach(f => {
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(248, 236, 224, ${f.opacity})`;
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    f.y += f.d;
+                    f.x += Math.sin(f.y * 0.01) * 0.4 + f.w;
+
+                    if (f.y > height) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                });
+                requestAnimationFrame(drawSnow);
+            }
+
+            drawSnow();
+        }
+
+        // Start App
+        window.addEventListener('load', () => {
+            initSnow();
+            initApp();
+        });
+    </script>
+</body>
+</html>
